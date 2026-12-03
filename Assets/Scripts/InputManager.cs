@@ -1,6 +1,6 @@
-using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using System;
 
 public class InputManager : MonoBehaviour
 {
@@ -36,7 +36,7 @@ public class InputManager : MonoBehaviour
         PIA.Player.Move.performed       += onMove       = ctx =>
             { MoveInput = ctx.ReadValue<Vector2>(); OnMove?.Invoke(); };
         PIA.Player.Move.canceled        += offMove      = ctx =>
-            { MoveInput = Vector2.zero;             OffMove?.Invoke(); };
+            { MoveInput = Vector2.zero; OffMove?.Invoke(); };
         PIA.Player.Confirm.performed    += onConfirm    = ctx => 
             { OnConfirm?.Invoke(); };
         PIA.Player.Change.performed     += onChange     = ctx => 
@@ -51,29 +51,31 @@ public class InputManager : MonoBehaviour
         PIA.Player.Move.performed       -= onMove;
         PIA.Player.Move.canceled        -= offMove;
         PIA.Player.Confirm.performed    -= onConfirm;
+        PIA.Player.Change.performed     -= onChange;
 
         receiver.ClosePorts();
         PIA.Player.Disable();
+    }
+
+    private void OnDestroy()
+    {
         PIA.Dispose();
     }
 
     private void Update()
     {
-        NewData = receiver.newDataReceived;
-        if (NewData)
-        {
-            byte[] raw = receiver.lastReceivedBytes;
-            receiver.newDataReceived = false;
+        if (NewData = receiver.newDataReceived) return;
 
-            if (raw != null && raw.Length == 12)
-            {
-                float x = BitConverter.ToSingle(raw, 0);
-                float y = BitConverter.ToSingle(raw, 4);
-                float z = BitConverter.ToSingle(raw, 8);
+        byte[] raw = receiver.lastReceivedBytes;
+        receiver.newDataReceived = false;
 
-                HandleNodeInput(x, y, z);
-            }
-        }
+        if (raw == null || raw.Length != 12) return;
+
+        float x = BitConverter.ToSingle(raw, 0);
+        float y = BitConverter.ToSingle(raw, 4);
+        float z = BitConverter.ToSingle(raw, 8);
+
+        HandleNodeInput(x, y, z);
     }
 
     private void HandleNodeInput(float x, float y, float z)
@@ -99,5 +101,38 @@ public class InputManager : MonoBehaviour
     public void ToggleFixedInputs()
     {
         UseFixedInputs = !UseFixedInputs;
+    }
+
+    //[Header("Mobile Inputs")]
+    public void SetMobileMoveInput(Vector2 dir)
+    {
+        MoveInput = dir;
+
+        if (dir != Vector2.zero) OnMove?.Invoke();
+        else OffMove?.Invoke();
+    }
+
+    public void SetMobileMoveX(float xDir)
+    {
+        MoveInput = new Vector2(xDir, MoveInput.y);
+        OnMove?.Invoke();
+    }
+
+    public void ResetMobileMoveX(float xDir)
+    {
+        if (!Mathf.Approximately(MoveInput.x, xDir)) return;
+
+        MoveInput = new Vector2(0f, MoveInput.y);
+        OffMove?.Invoke();
+    }
+
+    public void TriggerConfirm()
+    {
+        OnConfirm?.Invoke();
+    }
+
+    public void TriggerChange()
+    {
+        OnChange?.Invoke();
     }
 }

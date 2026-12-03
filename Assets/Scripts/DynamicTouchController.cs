@@ -134,8 +134,8 @@ public class DynamicTouchController : MonoBehaviour, IPointerDownHandler, IPoint
 
         if (InputManager.Instance != null)
         {
-            InputManager.Instance.ReleaseMobileMoveX(1f);
-            InputManager.Instance.ReleaseMobileMoveX(-1f);
+            InputManager.Instance.ResetMobileMoveX(1f);
+            InputManager.Instance.ResetMobileMoveX(-1f);
         }
 
         if (animate)
