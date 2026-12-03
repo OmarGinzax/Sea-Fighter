@@ -1,7 +1,6 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
-using UnityEditor;
 using System.Collections;
 
 public class MainMenuManager : MonoBehaviour
@@ -19,14 +18,14 @@ public class MainMenuManager : MonoBehaviour
     [SerializeField] private float loadDelay = 0.5f;
     [SerializeField] private float scaleMult = 1.2f;
     [SerializeField] private float scaleSpeed = 10f;
-    [SerializeField] private Color pressedColor = new(0.5f, 0.5f, 0.5f, 1f);
+    [SerializeField] private Color pressColor = new(0.5f, 0.5f, 0.5f, 1f);
     private Vector3 playBaseScale = Vector3.one;
     private Vector3 exitBaseScale = Vector3.one;
 
     [Header("Scene Settings")]
     [SerializeField] private string gameSceneName = "Main Game";
-    
-    private int selectedIndex = -1; // -1: None, 0: Play, 1: Exit
+
+    private int selectedIndex = -1;
     private bool isTransitioning = false;
 
     private void Awake()
@@ -90,41 +89,33 @@ public class MainMenuManager : MonoBehaviour
 
     private void ApplyVisualFeedback()
     {
-        if (Application.platform == RuntimePlatform.Android) return;
         if (playButtonRect == null || exitButtonRect == null) return;
 
-        // Calculate target scale relative to the initial scene scale
         Vector3 playTargetScale = (selectedIndex == 0) ? (playBaseScale * scaleMult) : playBaseScale;
         Vector3 exitTargetScale = (selectedIndex == 1) ? (exitBaseScale * scaleMult) : exitBaseScale;
 
-        playButtonRect.localScale = Vector3.Lerp(playButtonRect.localScale, Vector3.Scale(Vector3.one, playTargetScale), Time.deltaTime * scaleSpeed);
-        exitButtonRect.localScale = Vector3.Lerp(exitButtonRect.localScale, Vector3.Scale(Vector3.one, exitTargetScale), Time.deltaTime * scaleSpeed);
+        playButtonRect.localScale = Vector3.Lerp(playButtonRect.localScale, playTargetScale, Time.deltaTime * scaleSpeed);
+        exitButtonRect.localScale = Vector3.Lerp(exitButtonRect.localScale, exitTargetScale, Time.deltaTime * scaleSpeed);
     }
 
     private IEnumerator PlayGameRoutine()
     {
         isTransitioning = true;
-        if (playButtonImage != null) playButtonImage.color = pressedColor;
+        if (playButtonImage != null) playButtonImage.color = pressColor;
 
         yield return new WaitForSeconds(loadDelay);
         Debug.Log("Starting Game...");
-
         SceneManager.LoadScene(gameSceneName);
     }
 
     private IEnumerator ExitGameRoutine()
     {
         isTransitioning = true;
-        if (exitButtonImage != null) exitButtonImage.color = pressedColor;
+        if (exitButtonImage != null) exitButtonImage.color = pressColor;
 
         yield return new WaitForSeconds(loadDelay);
         Debug.Log("Exiting Game...");
-
-        #if UNITY_EDITOR
-            EditorApplication.isPlaying = false;
-        #else
-            Application.Quit();
-        #endif
+        Application.Quit();
     }
 
     public void OnPlayButtonClicked()
@@ -143,5 +134,15 @@ public class MainMenuManager : MonoBehaviour
         selectedIndex = 1;
         ApplyVisualFeedback();
         StartCoroutine(ExitGameRoutine());
+    }
+
+    public void SelectPlay()
+    {
+        if (!isTransitioning) selectedIndex = 0;
+    }
+
+    public void SelectExit()
+    {
+        if (!isTransitioning) selectedIndex = 1;
     }
 }
