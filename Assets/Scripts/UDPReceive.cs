@@ -12,8 +12,8 @@ public class UDPReceive
 {
     Thread receiveThread;
     UdpClient client;
-    public byte[] lastReceivedBytes = null;
-    public bool newDataReceived = false;
+    public byte[] newData = null;
+    public bool isNewData = false;
 
     public void OpenPorts()
     {
@@ -30,10 +30,8 @@ public class UDPReceive
             try
             {
                 IPEndPoint anyIP = new(IPAddress.Any, 0);
-                byte[] data = client.Receive(ref anyIP);
-
-                lastReceivedBytes = data;
-                newDataReceived = true;
+                newData = client.Receive(ref anyIP);
+                isNewData = true;
             }
             catch (Exception err)
             {

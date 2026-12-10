@@ -1,6 +1,6 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using System;
 
 public class InputManager : MonoBehaviour
 {
@@ -11,7 +11,6 @@ public class InputManager : MonoBehaviour
     [Header("NodeMCU & Move Inputs")]
     public Vector2 MoveInput;
     public bool UseFixedInputs;
-    public bool NewData;
 
     public event Action OnMove, OffMove, OnConfirm, OnChange;
     private Action<InputAction.CallbackContext> onMove, offMove, onConfirm, onChange;
@@ -64,10 +63,10 @@ public class InputManager : MonoBehaviour
 
     private void Update()
     {
-        if (NewData = receiver.newDataReceived) return;
+        if (!receiver.isNewData) return;
 
-        byte[] raw = receiver.lastReceivedBytes;
-        receiver.newDataReceived = false;
+        byte[] raw = receiver.newData;
+        receiver.isNewData = false;
 
         if (raw == null || raw.Length != 12) return;
 
